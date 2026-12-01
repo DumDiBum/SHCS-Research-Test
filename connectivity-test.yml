@@ -1,0 +1,53 @@
+name: SHCS Research - Connectivity Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 'Intentionally fail before publishing (leave unchecked for normal test)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shcs-public-connectivity-test
+  cancel-in-progress: false
+
+jobs:
+  hello-world:
+    if: ${{ github.event.repository.private == false && github.ref_name == github.event.repository.default_branch && github.event.repository.name == 'SHCS-Research-Test' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout public test repository
+        uses: actions/checkout@v7
+
+      - name: Intentional failure test
+        if: ${{ inputs.simulate_failure }}
+        run: python3 -c "raise SystemExit('Intentional test failure; feed unchanged')"
+
+      - name: Generate fictional research feed
+        run: python3 scripts/generate_feed.py
+
+      - name: Verify feed consistency
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Upload synthetic artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-research-feed
+          path: feed/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish updated public test files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add feed/latest_run.json feed/latest_run.md feed/market_candidates.csv feed/entry_lifecycle.csv feed/source_health.csv
+          git commit -m "Update synthetic feed for run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
