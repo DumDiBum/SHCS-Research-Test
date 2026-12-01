@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "message": "Hello World - SHCS Research connectivity test",
+  "run_id": "HELLO-WORLD-000",
+  "generated_at_utc": null,
+  "github_run_number": 0,
+  "github_run_attempt": 0,
+  "data_status": "INITIAL_FIXTURE",
+  "source_gate": "DEGRADED",
+  "candidate_count": 3,
+  "entry_setup_count": 1,
+  "entry_ready_count": 0,
+  "capital_actions": "DISABLED",
+  "broker_execution": "DISABLED",
+  "files": [
+    "market_candidates.csv",
+    "entry_lifecycle.csv",
+    "source_health.csv"
+  ]
+}
